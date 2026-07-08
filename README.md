@@ -1,113 +1,86 @@
-# URL Shortener
+# URL Shortener Assessment
 
-A Laravel application for managing client companies, team members, and short URLs with role-based dashboards.
+## Implemented Features
 
-## Roles
+### Authentication
 
-- `SuperAdmin`: creates client companies and views all generated short URLs.
-- `Admin`: manages one client company, invites team members, and creates short URLs for that company.
-- `Member`: creates and views only their own short URLs.
+- Laravel authentication scaffolding is implemented.
+- Authenticated users are redirected to a role-based dashboard.
 
-## Main Features
+### User Roles
 
-- Superadmin dashboard with client listing and read-only short URL listing.
-- Admin dashboard with short URL listing and team member listing.
-- Member dashboard with personal short URL listing.
-- Client invite creates a company and an admin user.
-- Team member invite creates an admin/member user for the admin's company.
-- Invited users are created with the static password `12345678`.
+- `SuperAdmin`
+- `Admin`
+- `Member`
 
+### SuperAdmin Dashboard
 
-## Validation
+- Client/company listing with pagination.
+- Invite client button.
+- Client creation form with:
+  - client/company name
+  - admin email
+- Client creation also creates an admin user for that company.
+- Client admin password is saved as `12345678`.
+- Read-only short URL listing across all clients.
+- SuperAdmin cannot generate short URLs.
 
-Validation is handled with FormRequest classes:
+### Admin Dashboard
 
-- `StoreCompanyRequest`: validates client/company name and admin email.
-- `StoreUserInvitationRequest`: validates team member name, email, role, and company when needed.
-- `StoreShortUrlRequest`: validates URL format, max length, and uniqueness.
-- `ProfileUpdateRequest`: validates profile name and email updates.
+- URL shortener card with:
+  - generate button
+  - short URL listing
+  - pagination
+- Team member card with:
+  - invite button
+  - team member listing
+  - pagination
+- Admin can generate short URLs for their company.
+- Admin can invite team members.
+- Team member invite form includes:
+  - name
+  - email
+  - role
+- Invited team member password is saved as `12345678`.
 
-## Important Paths
+### Member Dashboard
 
-- Routes: `routes/web.php`
-- Dashboard controller: `app/Http/Controllers/DashboardController.php`
-- Dashboard data service: `app/Services/DashboardService.php`
-- Company creation service: `app/Services/CompanyService.php`
-- User invitation service: `app/Services/UserInvitationService.php`
-- Short URL service: `app/Services/ShortUrlService.php`
-- Dashboard view: `resources/views/dashboard.blade.php`
-- Dashboard table partials: `resources/views/dashboard/partials`
-- Toast component: `resources/views/components/toast.blade.php`
+- URL shortener listing with pagination.
+- Generate button.
+- Members can view only their own generated short URLs.
 
-## Setup
+### Short URL Management
 
-Install PHP dependencies:
+- Short URL generation is available for Admin and Member users.
+- Original URL validation includes:
+  - required
+  - valid URL format
+  - max length
+  - unique original URL
+- Generated short URLs redirect to the original URL.
 
-```bash
-composer install
-```
+### Validation
 
-Install frontend dependencies:
+- Validation is handled through FormRequest classes:
+  - `StoreCompanyRequest`
+  - `StoreShortUrlRequest`
+  - `StoreUserInvitationRequest`
+  - `ProfileUpdateRequest`
 
-```bash
-npm install
-```
+### UI
 
-Create the environment file:
+- Header navigation is simplified.
+- Dashboard content changes based on user role.
+- Success messages are shown as green toast notifications.
+- Dashboard table/card markup is split into reusable Blade components and partials.
 
-```bash
-cp .env.example .env
-```
+### Testing
 
-Generate the application key:
-
-```bash
-php artisan key:generate
-```
-
-Run migrations:
-
-```bash
-php artisan migrate
-```
-
-Seed default data if needed:
-
-```bash
-php artisan db:seed
-```
-
-Build frontend assets:
-
-```bash
-npm run build
-```
-
-Start the Laravel server:
-
-```bash
-php artisan serve
-```
-
-## Tests
-
-Run the test suite:
-
-```bash
-php artisan test
-```
-
-Current coverage includes:
-
-- Superadmin client invite and dashboard listing.
-- Superadmin read-only short URL listing.
-- Admin short URL dashboard and team member invite.
-- Member short URL dashboard.
-
-
-## Notes
-
-- Superadmins cannot generate short URLs.
-- Admins can see all short URLs for their company.
-- Members can see only URLs they created.
-- The app stores passwords through Laravel's `hashed` cast on the `User` model.
+- Feature tests cover:
+  - SuperAdmin client invite
+  - SuperAdmin client listing
+  - SuperAdmin read-only short URL listing
+  - Admin short URL dashboard
+  - Admin team member invite
+  - Member short URL dashboard
+  - unique original URL validation
