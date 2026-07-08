@@ -2,9 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -15,11 +16,20 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        DB::statement(
+            'insert into users (name, email, email_verified_at, password, role, created_at, updated_at)
+             select ?, ?, ?, ?, ?, ?, ?
+             where not exists (select 1 from users where email = ?)',
+            [
+                'Super Admin',
+                'superadmin@example.com',
+                now(),
+                Hash::make('password'),
+                'SuperAdmin',
+                now(),
+                now(),
+                'superadmin@example.com',
+            ],
+        );
     }
 }
